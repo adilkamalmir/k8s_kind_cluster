@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-echo-svc
+  namespace: lab-app
+spec:
+  selector:
+    app: web-echo
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-echo-headless
+  namespace: lab-app
+spec:
+  clusterIP: None
+  selector:
+    app: web-echo
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
