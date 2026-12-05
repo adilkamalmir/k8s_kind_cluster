@@ -1,0 +1,96 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-app
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-file-config
+  namespace: lab-app
+data:
+  settings.conf: |
+    LOG_LEVEL=info
+    FEATURE_FLAG=false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-env-config
+  namespace: lab-app
+data:
+  APP_MODE: "staging-refresh"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-credentials
+  namespace: lab-app
+type: Opaque
+stringData:
+  api_token: "local-dev-secret-token"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-echo
+  namespace: lab-app
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: web-echo
+  template:
+    metadata:
+      labels:
+        app: web-echo
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          env:
+            - name: APP_MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: app-env-config
+                  key: APP_MODE
+          volumeMounts:
+            - name: config-vol
+              mountPath: /etc/app/config
+              readOnly: true
+            - name: secret-vol
+              mountPath: /etc/app/secrets
+              readOnly: true
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: config-vol
+          configMap:
+            name: app-file-config
+        - name: secret-vol
+          secret:
+            secretName: app-credentials
