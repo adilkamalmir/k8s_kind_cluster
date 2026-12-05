@@ -1,0 +1,13 @@
+replicaCount: 3
+
+config:
+  LOG_LEVEL: "warn"
+  SERVICE_MODE: "production"
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "256Mi"
