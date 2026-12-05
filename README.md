@@ -2,6 +2,14 @@
 
 K8s Test Lab
 
+To create cluster
+
+```
+kind create cluster --name lab --config kind-cluster.yaml
+kubectl cluster-info --context kind-lab
+kubectl get nodes -o wide
+```
+
 Kubernetes Resources (--- separated)
 Namespace (lab-app)
 
