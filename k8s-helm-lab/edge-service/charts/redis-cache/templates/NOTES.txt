@@ -1,0 +1,3 @@
+Redis cache is deployed:
+  Host: {{ include "redis-cache.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local
+  Port: {{ .Values.service.port }}

@@ -1,0 +1,6 @@
+dependencies:
+- name: redis-cache
+  repository: file://charts/redis-cache
+  version: 0.1.0
+digest: sha256:af7222cab3ff6843fc11d901401d545b0033691ce0f2a3f87002af6819cc84d1
+generated: "2026-12-05T19:01:56.948714-05:00"
